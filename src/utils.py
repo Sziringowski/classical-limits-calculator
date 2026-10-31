@@ -4,6 +4,8 @@ from sage.arith.misc import gcd
 import math
 from functools import reduce
 import re
+from pydantic import BaseModel
+from typing import Callable
 
 
 def is_float(s):
@@ -22,7 +24,6 @@ def integer_nullspace(M) -> list:
     """Integer basis for right kernel"""
     M_qq = Matrix(QQ, M)
     K = M_qq.right_kernel()
-
     result = []
     for vec in K.basis():
         L = lcm([v.denominator() for v in vec])
@@ -56,3 +57,10 @@ def split_equations(text):
     """Разбивает большой текст по меткам '(N)' в начале строки."""
     parts = re.split(r"\n\(\d+\)\n", "\n" + text.strip() + "\n")
     return [p.strip() for p in parts if p.strip()]
+
+
+class VarietyConfig(BaseModel):
+    conditions: list[Callable]
+    name: str
+    compute_3_eqiations: bool = True
+    compute_4_eqiations: bool = True

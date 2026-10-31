@@ -170,94 +170,151 @@ class IdentitySystemProcessor:
 
         return matrices_first_order, matrices_high_order
 
-    def form_betas(self):
+    # def form_betas(self):
 
-        # matrices_first_order, _ = self.forms_linear_system()
+    #     # matrices_first_order, _ = self.forms_linear_system()
+
+    #     betas = {k: {} for k in range(1, self.deg + 1)}
+    #     self.non_match_indeces = {k: [] for k in range(1, self.deg + 1)}
+
+    #     for n in tqdm(list(range(1, self.deg + 1)), desc="degree [betas]"):
+    #         # p_1_n_indexes = []
+
+    #         original = self.forms_betas_list(
+    #             self.collect_mu_args(
+    #                 self.strip_abs_str(
+    #                     self._remove_leading_num_coef(
+    #                         list(self.first_order_mapping[n].keys())[0]
+    #                     )
+    #                 )
+    #             )
+    #         )
+
+    #         values_n_args = []
+    #         values_n_args_flatten = []
+    #         saved_coefs = []
+
+    #         for coef in self.first_order_mapping[n].keys():
+    #             beta = self.forms_betas_list(
+    #                 self.collect_mu_args(
+    #                     self.strip_abs_str(self._remove_leading_num_coef(coef))
+    #                 )
+    #             )
+
+    #             beta_flatten = []
+    #             for b0 in beta:
+    #                 for b in b0:
+    #                     beta_flatten.append(list(map(str, b)))
+
+    #             if sorted(beta_flatten) not in values_n_args_flatten:
+    #                 values_n_args.append(beta)
+    #                 values_n_args_flatten.append(sorted(beta_flatten))
+    #                 saved_coefs.append(coef)
+
+    #         self.betas_mappping[n] = saved_coefs
+
+    #         betas[n] = []
+
+    #         for number_of_coef, coef in tqdm(
+    #             enumerate(self.first_order_mapping[n].keys()), colour="blue"
+    #         ):
+    #             coef_beta_signature = self.collect_mu_args(
+    #                 self.strip_abs_str(self._remove_leading_num_coef(coef))
+    #             )
+
+    #             for i, beta in enumerate(values_n_args):
+    #                 for j, beta_i_signature in enumerate(beta):
+    #                     try:
+    #                         if sorted(beta_i_signature, key=str) == sorted(
+    #                             coef_beta_signature, key=str
+    #                         ):
+
+    #                             sg = (
+    #                                 1
+    #                                 if sum(
+    #                                     list(
+    #                                         product(
+    #                                             *[[0, 1] for _ in range(len(original))]
+    #                                         )
+    #                                     )[j]
+    #                                 )
+    #                                 % 2
+    #                                 == 0
+    #                                 else -1
+    #                             )
+    #                             betas[n].append([i, number_of_coef, sg])
+    #                     except Exception as e:
+    #                         print(beta_i_signature)
+    #                         print(coef_beta_signature)
+    #                         raise Exception(e)
+
+    #                 beta_0 = self.forms_betas_list(
+    #                     self.collect_mu_args(
+    #                         self.strip_abs_str(self._remove_leading_num_coef(coef))
+    #                     )
+    #                 )
+
+    #         for i, beta_0 in enumerate(values_n_args):
+    #             if len(beta_0) != len(list(filter(lambda b_0: b_0[0] == i, betas[n]))):
+    #                 self.non_match_indeces[n].append(i)
+    #         self.non_match_indeces[n] = list(set(self.non_match_indeces[n]))
+
+    #     self.betas = betas
+
+    def form_betas(self):
+        from collections import Counter
 
         betas = {k: {} for k in range(1, self.deg + 1)}
         self.non_match_indeces = {k: [] for k in range(1, self.deg + 1)}
 
-        for n in tqdm(list(range(1, self.deg + 1)), desc="degree [betas]"):
-            # p_1_n_indexes = []
+        for n in tqdm(range(1, self.deg + 1), desc="degree [betas]"):
+            coefs_list = list(self.first_order_mapping[n].keys())
+            if not coefs_list:
+                continue
 
-            original = self.forms_betas_list(
+            coef_sigs = [
                 self.collect_mu_args(
-                    self.strip_abs_str(
-                        self._remove_leading_num_coef(
-                            list(self.first_order_mapping[n].keys())[0]
-                        )
-                    )
+                    self.strip_abs_str(self._remove_leading_num_coef(c))
                 )
-            )
+                for c in coefs_list
+            ]
+
+            coef_keys = [tuple(sorted(str(x) for x in s)) for s in coef_sigs]
 
             values_n_args = []
-            values_n_args_flatten = []
+            values_n_args_set = set()
             saved_coefs = []
 
-            for coef in self.first_order_mapping[n].keys():
-                beta = self.forms_betas_list(
-                    self.collect_mu_args(
-                        self.strip_abs_str(self._remove_leading_num_coef(coef))
-                    )
-                )
-
-                beta_flatten = []
-                for b0 in beta:
-                    for b in b0:
-                        beta_flatten.append(list(map(str, b)))
-
-                if sorted(beta_flatten) not in values_n_args_flatten:
+            for coef, s in zip(coefs_list, coef_sigs):
+                beta = self.forms_betas_list(s)
+                beta_flatten_key = tuple(sorted(str(b) for b0 in beta for b in b0))
+                if beta_flatten_key not in values_n_args_set:
+                    values_n_args_set.add(beta_flatten_key)
                     values_n_args.append(beta)
-                    values_n_args_flatten.append(sorted(beta_flatten))
                     saved_coefs.append(coef)
 
             self.betas_mappping[n] = saved_coefs
-
             betas[n] = []
 
-            for number_of_coef, coef in tqdm(
-                enumerate(self.first_order_mapping[n].keys()), colour="blue"
-            ):
-                coef_beta_signature = self.collect_mu_args(
-                    self.strip_abs_str(self._remove_leading_num_coef(coef))
-                )
+            key_to_ij = {}
+            for i, beta in enumerate(values_n_args):
+                for j, beta_i_sig in enumerate(beta):
+                    k = tuple(sorted(str(x) for x in beta_i_sig))
+                    key_to_ij.setdefault(k, []).append((i, j))
 
-                for i, beta in enumerate(values_n_args):
-                    for j, beta_i_signature in enumerate(beta):
-                        try:
-                            if sorted(beta_i_signature, key=str) == sorted(
-                                coef_beta_signature, key=str
-                            ):
+            max_j = max((len(beta) for beta in values_n_args), default=0)
+            parity = [1 if bin(j).count("1") % 2 == 0 else -1 for j in range(max_j)]
 
-                                sg = (
-                                    1
-                                    if sum(
-                                        list(
-                                            product(
-                                                *[[0, 1] for _ in range(len(original))]
-                                            )
-                                        )[j]
-                                    )
-                                    % 2
-                                    == 0
-                                    else -1
-                                )
-                                betas[n].append([i, number_of_coef, sg])
-                        except Exception as e:
-                            print(beta_i_signature)
-                            print(coef_beta_signature)
-                            raise Exception(e)
+            for number_of_coef, coef_key in enumerate(coef_keys):
+                for i, j in key_to_ij.get(coef_key, ()):
+                    betas[n].append(
+                        [i, number_of_coef, parity[j]]
+                    )  # ← список, не кортеж
 
-                    beta_0 = self.forms_betas_list(
-                        self.collect_mu_args(
-                            self.strip_abs_str(self._remove_leading_num_coef(coef))
-                        )
-                    )
-
+            counts = Counter(entry[0] for entry in betas[n])
             for i, beta_0 in enumerate(values_n_args):
-                if len(beta_0) != len(list(filter(lambda b_0: b_0[0] == i, betas[n]))):
+                if len(beta_0) != counts.get(i, 0):
                     self.non_match_indeces[n].append(i)
-            self.non_match_indeces[n] = list(set(self.non_match_indeces[n]))
 
         self.betas = betas
 
@@ -312,7 +369,6 @@ class IdentitySystemProcessor:
             )
             if sum(left_kernel_beta.shape) > 0:
                 m = left_kernel_beta @ m
-
             result_matrices[order] = m
 
         return result_matrices

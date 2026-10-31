@@ -6,7 +6,7 @@ Framework for computation 3- and 4-equations in limit algebra in various varieti
 
 Import conda environment for calculator notebook:
 ```bash
-conda env create -f environment-lock.yml
+conda env create -f environment.yml
 ```
 Activate environment:
 ```bash

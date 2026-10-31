@@ -45,9 +45,9 @@ class LinearMu(BuiltinFunction):
         return None
 
 
-mu_1 = LinearMu("mu_1")
-mu_2 = LinearMu("mu_2")
-mu_3 = LinearMu("mu_3")
+mu_1 = LinearMu(name="mu_1")
+mu_2 = LinearMu(name="mu_2")
+mu_3 = LinearMu(name="mu_3")
 
 R_base = PolynomialRing(
     QQ,
@@ -114,7 +114,9 @@ class CustomTupleElement(Element):
             mu_3(u0, v0)
             + mu_2(u1, v0)
             + mu_2(u0, v1)
+            + mu_1(u2, v0)
             + mu_1(u1, v1)
+            + mu_1(u0, v2)
             + u2 * v1
             + u1 * v2
             + u3 * v0
@@ -130,6 +132,28 @@ class CustomTupleElement(Element):
             return False
         return all(
             SR(a).expand() == SR(b).expand() for a, b in zip(self.value, other.value)
+        )
+
+    def __abs__(self):
+        u0, u1, u2, u3 = self.value
+        return self.parent()(
+            (
+                SR(abs(u0)).expand(),
+                SR(abs(u1)).expand(),
+                SR(abs(u2)).expand(),
+                SR(abs(u3)).expand(),
+            )
+        )
+
+    def __neg__(self):
+        u0, u1, u2, u3 = self.value
+        return self.parent()(
+            (
+                SR(-(u0)).expand(),
+                SR(-(u1)).expand(),
+                SR(-(u2)).expand(),
+                SR(-(u3)).expand(),
+            )
         )
 
 

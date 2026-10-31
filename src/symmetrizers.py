@@ -284,7 +284,11 @@ def parse(s):
 
 
 def independent_equations_sparse(
-    eq_strings: list[str], G=None, verbose=True, p: int = 2**31 - 1, progress_every=1
+    eq_strings: list[str],
+    G=None,
+    verbose=True,
+    p: int = 2**31 - 1,
+    progress_every=1,
 ):
     """
     eq_strings - list of str equations.

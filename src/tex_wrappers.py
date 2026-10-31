@@ -25,9 +25,9 @@ class TexRepresentationResult:
         return res
 
     def show_result(self, return_text: bool = False, return_sympy: bool = False) -> str:
-        print("system computation...")
+        print("system matrix computation...")
         rs = self.processor.result_system()
-        print("system computation fin")
+        print("system matrix computation fin")
         result_text = ""
 
         for d, m in tqdm(rs.items(), desc="system iteration"):
@@ -36,7 +36,7 @@ class TexRepresentationResult:
             else:
                 m_ind_rows = self.independent_rows_sympy(m)
 
-            print(f"rank = {m_ind_rows.rank()}")
+            print(f"rank of system with degree {d}: {m_ind_rows.rank()}")
 
             for i in tqdm(list(range(m_ind_rows.nrows())), colour="green"):
                 coefficients = [
