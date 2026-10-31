@@ -2,3 +2,4 @@
 .vscode
 *_cache
 __pycache__
+*.txt
