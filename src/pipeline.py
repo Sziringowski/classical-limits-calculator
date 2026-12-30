@@ -150,17 +150,10 @@ class CalculationPipeline:
             if getattr(self.variety_config, f"compute_{arity}_eqiations", False):
                 print(f"Computing {arity}-equations...")
                 equations[arity] = self.compute_n_arity_equations(arity)
-                # match arity:
-                #     case 3:
-                #         equations_h_3 = self.compute_n_arity_equations(arity)
-                #     case 4:
-                #         equations_h_4 = self.compute_n_arity_equations(arity)
+
                 print(f"{arity}-equations computed.")
 
         result_equations = ""
-        # S4_sim = make_group_S4_simultaneous()
-        # S4_S4 = make_group_S4_S4()
-        # S4_S4_Z2 = make_group_S4_S4_plus_swap()
 
         for arity in [3, 4]:
             Sn_sym = SymmetryGroup(arity=arity, symmetry_type="S_n").get_group()
@@ -202,56 +195,6 @@ class CalculationPipeline:
                 plt.show()
 
                 result_equations += cleared_eqs
-
-        # result_equations += "\n\n3-equations:"
-        # print("Finding symmetries in 3-equations...")
-        # for deg, eq_text in equations_h_3.items():
-        #     print(f"deg = {deg}")
-        #     result_equations += f"\n\nCoefficient at h^{deg}:\n"
-
-        #     stats_symm = {}
-        #     cleared_eqs, stats_1 = self.get_symmetries_factorization(eq_text, S4_sim)
-        #     cleared_eqs, stats_2 = self.get_symmetries_factorization(cleared_eqs, S4_S4)
-        #     cleared_eqs, stats_3 = self.get_symmetries_factorization(cleared_eqs, S4_S4_Z2)
-
-        #     stats_symm["no sym"] = stats_1["start_len"]
-        #     stats_symm["S_3"] = stats_1["fin_len"]
-        #     stats_symm["S_3 x S_3"] = stats_2["fin_len"]
-        #     stats_symm["S_3 x S_3 x Z_2"] = stats_3["fin_len"]
-
-        #     pd.DataFrame(
-        #         {"n equations": stats_symm.values()},
-        #         index=stats_symm.keys(),
-        #         dtype=int,
-        #     ).plot(kind='bar', figsize=(4,2), width=1)
-        #     plt.show()
-
-        #     result_equations += cleared_eqs
-
-        # result_equations += "\n\n4-equations:"
-        # print("Finding symmetries in 4-equations...")
-        # for deg, eq_text in equations_h_4.items():
-        #     print(f"deg = {deg}")
-        #     result_equations += f"\n\nCoefficient at h^{deg}:\n"
-
-        #     stats_symm = {}
-        #     cleared_eqs, stats_1 = self.get_symmetries_factorization(eq_text, S4_sim)
-        #     cleared_eqs, stats_2 = self.get_symmetries_factorization(cleared_eqs, S4_S4)
-        #     cleared_eqs, stats_3 = self.get_symmetries_factorization(cleared_eqs, S4_S4_Z2)
-
-        #     stats_symm["no sym"] = stats_1["start_len"]
-        #     stats_symm["S_4"] = stats_1["fin_len"]
-        #     stats_symm["S_4 x S_4"] = stats_2["fin_len"]
-        #     stats_symm["S_4 x S_4 x Z_2"] = stats_3["fin_len"]
-
-        #     pd.DataFrame(
-        #         {"n equations": stats_symm.values()},
-        #         index=stats_symm.keys(),
-        #         dtype=int,
-        #     ).plot(kind='bar', figsize=(4,2), width=1)
-        #     plt.show()
-
-        #     result_equations += cleared_eqs
 
         return result_equations
 
